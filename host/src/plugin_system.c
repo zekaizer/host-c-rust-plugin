@@ -16,6 +16,9 @@ extern int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_
 extern int32_t plugin_unload(uint8_t slot_id);
 extern void* plugin_find_export(uint8_t slot_id, const char* name);
 
+// Host interface
+extern void host_log(const char* msg);
+
 // Simple memory copy (no stdlib)
 static void plugin_memcpy(void* dest, const void* src, size_t n) {
     uint8_t* d = (uint8_t*)dest;
@@ -123,7 +126,8 @@ bool plugin_system_init_all(void) {
             plugin_init_fn init = (plugin_init_fn)plugin_find_export(i, "plugin_init");
 
             if (init != NULL) {
-                if (init() == 0) {
+                int result = init();
+                if (result == 0) {
                     plugin_registry_set_state(i, PLUGIN_STATE_ACTIVE);
                 } else {
                     plugin_registry_set_state(i, PLUGIN_STATE_ERROR);

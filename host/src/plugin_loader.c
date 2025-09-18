@@ -23,7 +23,11 @@ extern bool plugin_header_verify_checksum(const void* plugin, size_t size);
 extern void host_log(const char* msg);
 extern uint32_t host_get_tick(void);
 
-// Host interface instance
+// Forward declaration
+void* plugin_find_export(uint8_t slot_id, const char* name);
+
+// Host interface instance (for future use)
+__attribute__((unused))
 static const struct {
     uint32_t version;
     void (*log)(const char* msg);
@@ -62,7 +66,6 @@ static size_t plugin_strlen(const char* str) {
  */
 int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_id) {
     if (plugin_data == NULL || size < sizeof(PluginHeader)) {
-        host_log("Plugin load failed: Invalid parameters");
         return -1;
     }
 
@@ -73,40 +76,34 @@ int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_id) {
     if (slot_id < 0) {
         slot_id = plugin_registry_find_free_slot();
         if (slot_id < 0) {
-            host_log("Plugin load failed: No free slots");
             return -2;
         }
     }
 
     // Validate slot ID
     if (slot_id >= 4) {
-        host_log("Plugin load failed: Invalid slot ID");
         return -3;
     }
 
     // Validate plugin header
     const PluginHeader* header = (const PluginHeader*)plugin_data;
     if (!plugin_header_validate(header)) {
-        host_log("Plugin load failed: Invalid header");
         return -4;
     }
 
     // Check size consistency
     if (header->size != size || size > MAX_PLUGIN_SIZE) {
-        host_log("Plugin load failed: Size mismatch");
         return -5;
     }
 
     // Verify checksum
     if (!plugin_header_verify_checksum(plugin_data, size)) {
-        host_log("Plugin load failed: Checksum error");
         return -6;
     }
 
     // Allocate memory slot
     void* slot_memory = plugin_registry_allocate(slot_id, size);
     if (slot_memory == NULL) {
-        host_log("Plugin load failed: Slot allocation error");
         return -7;
     }
 
@@ -117,7 +114,6 @@ int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_id) {
     PluginMetadata* metadata = plugin_registry_get(slot_id);
     if (metadata == NULL) {
         plugin_registry_release(slot_id);
-        host_log("Plugin load failed: Metadata error");
         return -8;
     }
 
@@ -127,14 +123,12 @@ int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_id) {
     // Parse export table
     if (!plugin_registry_parse_exports(slot_id, slot_memory, size)) {
         plugin_registry_release(slot_id);
-        host_log("Plugin load failed: Export parsing error");
         return -9;
     }
 
     // Mark as loaded
     plugin_registry_set_state(slot_id, PLUGIN_STATE_LOADED);
 
-    host_log("Plugin loaded successfully");
     return slot_id;
 }
 
@@ -145,43 +139,41 @@ int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_id) {
  */
 int32_t plugin_initialize(uint8_t slot_id) {
     if (slot_id >= 4) {
-        host_log("Plugin init failed: Invalid slot ID");
         return -1;
     }
 
     PluginMetadata* metadata = plugin_registry_get(slot_id);
     if (metadata == NULL || metadata->state != PLUGIN_STATE_LOADED) {
-        host_log("Plugin init failed: Plugin not loaded");
         return -2;
     }
 
-    // Calculate entry point address
-    uint8_t* base = (uint8_t*)metadata->base_addr;
+    // Check for entry point
     if (metadata->header.code_offset == 0) {
-        host_log("Plugin init failed: No entry point");
         return -3;
     }
 
-    // Get plugin init function
-    typedef int32_t (*plugin_init_func_t)(const void* host_interface);
-    plugin_init_func_t init_func = (plugin_init_func_t)(base + metadata->header.code_offset);
+    // Get plugin init function (using plugin_find_export)
+    typedef int32_t (*plugin_init_func_t)(void);
+    plugin_init_func_t init_func = (plugin_init_func_t)plugin_find_export(slot_id, "plugin_init");
+
+    if (init_func == NULL) {
+        return -4;
+    }
 
     // Mark as initializing
     plugin_registry_set_state(slot_id, PLUGIN_STATE_INIT);
 
-    // Call plugin initialization
-    int32_t result = init_func(&host_interface);
+    // Call plugin initialization (no parameters for our simple plugins)
+    int32_t result = init_func();
     if (result != 0) {
         plugin_registry_set_state(slot_id, PLUGIN_STATE_ERROR);
-        host_log("Plugin init failed: Plugin init function returned error");
-        return -4;
+        return -5;
     }
 
     // Mark as active
     plugin_registry_set_state(slot_id, PLUGIN_STATE_ACTIVE);
     metadata->header.flags |= PLUGIN_FLAG_INIT_DONE;
 
-    host_log("Plugin initialized successfully");
     return 0;
 }
 
@@ -192,13 +184,11 @@ int32_t plugin_initialize(uint8_t slot_id) {
  */
 int32_t plugin_unload(uint8_t slot_id) {
     if (slot_id >= 4) {
-        host_log("Plugin unload failed: Invalid slot ID");
         return -1;
     }
 
     PluginMetadata* metadata = plugin_registry_get(slot_id);
     if (metadata == NULL || metadata->state == PLUGIN_STATE_EMPTY) {
-        host_log("Plugin unload: Slot already empty");
         return 0; // Not an error
     }
 
@@ -217,7 +207,6 @@ int32_t plugin_unload(uint8_t slot_id) {
     // Release slot
     plugin_registry_release(slot_id);
 
-    host_log("Plugin unloaded successfully");
     return 0;
 }
 
@@ -231,26 +220,37 @@ int32_t plugin_unload(uint8_t slot_id) {
  */
 int32_t plugin_execute(uint8_t slot_id, uint32_t cmd, const uint8_t* input, uint8_t* output) {
     if (slot_id >= 4) {
-        host_log("Plugin execute failed: Invalid slot ID");
         return -1;
     }
 
     PluginMetadata* metadata = plugin_registry_get(slot_id);
     if (metadata == NULL || metadata->state != PLUGIN_STATE_ACTIVE) {
-        host_log("Plugin execute failed: Plugin not active");
         return -2;
     }
 
-    // Get plugin execute function
-    uint8_t* base = (uint8_t*)metadata->base_addr;
-    typedef int32_t (*plugin_execute_func_t)(uint32_t cmd, const uint8_t* input, uint8_t* output);
-    plugin_execute_func_t execute_func = (plugin_execute_func_t)(base + metadata->header.code_offset + 8);
+    // Get plugin execute function using plugin_find_export
+    typedef int32_t (*plugin_execute_func_t)(uint32_t command, int32_t arg1, int32_t arg2);
+    plugin_execute_func_t execute_func = (plugin_execute_func_t)plugin_find_export(slot_id, "plugin_execute");
 
-    // Call plugin execute function
-    int32_t result = execute_func(cmd, input, output);
-    if (result != 0) {
-        host_log("Plugin execute failed: Plugin function returned error");
+    if (execute_func == NULL) {
         return -3;
+    }
+
+    // Call plugin execute function with simplified signature
+    // Convert input/output pointers to simple integers for our minimal plugin
+    int32_t arg1 = (input != NULL) ? (int32_t)input[0] : 0;
+    int32_t arg2 = 0; // Unused for now
+    int32_t result = execute_func(cmd, arg1, arg2);
+
+    // Store result in output if provided
+    if (output != NULL && result >= 0) {
+        output[0] = (uint8_t)(result & 0xFF);
+        output[1] = (uint8_t)((result >> 8) & 0xFF);
+        output[2] = (uint8_t)((result >> 16) & 0xFF);
+        output[3] = (uint8_t)((result >> 24) & 0xFF);
+    }
+    if (result < 0) {
+        return -4;
     }
 
     return 0;
@@ -294,7 +294,10 @@ void* plugin_find_export(uint8_t slot_id, const char* name) {
     // For now, support basic functions based on naming convention
     size_t name_len = plugin_strlen(name);
 
-    // Check for "plugin_init"
+    uint8_t* base = (uint8_t*)metadata->base_addr;
+    uint8_t* code_base = base + metadata->header.code_offset;
+
+    // Check for "plugin_init" (at offset 4)
     if (name_len == 11) {
         const char* init_name = "plugin_init";
         bool match = true;
@@ -305,8 +308,37 @@ void* plugin_find_export(uint8_t slot_id, const char* name) {
             }
         }
         if (match) {
-            uint8_t* base = (uint8_t*)metadata->base_addr;
-            return base + metadata->header.code_offset;
+            return code_base + 4;
+        }
+    }
+
+    // Check for "plugin_execute" (at offset 0xc)
+    if (name_len == 14) {
+        const char* exec_name = "plugin_execute";
+        bool match = true;
+        for (size_t i = 0; i < 14; i++) {
+            if (name[i] != exec_name[i]) {
+                match = false;
+                break;
+            }
+        }
+        if (match) {
+            return code_base + 0xc;
+        }
+    }
+
+    // Check for "plugin_shutdown" (at offset 0x28)
+    if (name_len == 15) {
+        const char* shutdown_name = "plugin_shutdown";
+        bool match = true;
+        for (size_t i = 0; i < 15; i++) {
+            if (name[i] != shutdown_name[i]) {
+                match = false;
+                break;
+            }
+        }
+        if (match) {
+            return code_base + 0x28;
         }
     }
 

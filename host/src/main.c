@@ -29,24 +29,12 @@ extern int32_t plugin_get_info(uint8_t slot_id, char* info);
 #define MAIN_LOOP_DELAY_MS 1000
 #define TEST_ITERATIONS 1
 
-// Minimal mock plugin binary for testing (48 bytes)
-static const uint8_t mock_plugin_data[] = {
-    // Plugin header (32 bytes)
-    0x46, 0x47, 0x4C, 0x50,  // Magic: "PLGF"
-    0x01, 0x00,              // Version: 1
-    0x00, 0x00,              // Flags: 0
-    0x30, 0x00, 0x00, 0x00,  // Size: 48 bytes
-    0x20, 0x00, 0x00, 0x00,  // Code offset: 32
-    0x10, 0x00, 0x00, 0x00,  // Code size: 16 bytes
-    0x00, 0x00, 0x00, 0x00,  // Data offset: 0 (no data)
-    0x00, 0x00, 0x00, 0x00,  // Data size: 0
-    0x12, 0x34, 0x56, 0x78,  // Checksum
-    // Plugin code (16 bytes)
-    0x00, 0x00, 0x80, 0x52,  // mov w0, #0
-    0xc0, 0x03, 0x5f, 0xd6,  // ret
-    0x1f, 0x20, 0x03, 0xd5,  // nop
-    0x1f, 0x20, 0x03, 0xd5   // nop
-};
+// Include real plugin data
+#include "plugin_data.h"
+
+// Use the real plugin data
+#define mock_plugin_data minimal_poc_plugin_data
+#define mock_plugin_data_size minimal_poc_plugin_data_len
 
 // Test data buffers
 static uint8_t test_input[32];
@@ -78,7 +66,7 @@ static void run_plugin_tests(void) {
 
     // Test 1: Load mock plugin
     host_log("Test 1: Loading mock plugin");
-    result = plugin_load(mock_plugin_data, sizeof(mock_plugin_data), 0);
+    result = plugin_load(mock_plugin_data, mock_plugin_data_size, 0);
     if (result >= 0) {
         host_log("Plugin loaded successfully in slot 0");
     } else {

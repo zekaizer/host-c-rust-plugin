@@ -67,7 +67,7 @@ el1_entry:
     msr sctlr_el1, x0
 
     // Jump to C main
-    bl main
+    bl main_app
 
     // If main returns, halt
 halt:

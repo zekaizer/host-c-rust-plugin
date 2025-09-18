@@ -60,20 +60,22 @@ static void host_memory_init(void) {
     memory_pool_initialized = true;
 }
 
+
+
+
 /**
- * Write a single character to UART
+ * Write a character to UART
  */
 static void uart_putc(char c) {
-    // Wait for UART to be ready
+    // Wait for transmit FIFO to have space
     while (UART_FR & UART_FR_TXFF) {
-        // Spin until transmit FIFO is not full
+        // Wait
     }
-
-    UART_DR = (uint32_t)c;
+    UART_DR = c;
 
     // Wait for transmission to complete
     while (UART_FR & UART_FR_BUSY) {
-        // Spin until UART is not busy
+        // Wait
     }
 }
 
@@ -86,10 +88,6 @@ static void uart_puts(const char* str) {
     }
 
     while (*str) {
-        // Convert LF to CRLF for proper terminal display
-        if (*str == '\n') {
-            uart_putc('\r');
-        }
         uart_putc(*str);
         str++;
     }

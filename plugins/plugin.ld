@@ -16,8 +16,11 @@ SECTIONS
     /* Code section - position independent */
     .text : {
         _text_start = .;
-        *(.text.plugin_init)     /* Plugin init function first */
-        *(.text.plugin_*)        /* Other plugin functions */
+        KEEP(*(.text._start))
+        KEEP(*(.text.plugin_init))
+        KEEP(*(.text.plugin_execute))
+        KEEP(*(.text.plugin_shutdown))
+        KEEP(*(.text.plugin_*))
         *(.text .text.*)
         *(.rodata .rodata.*)
         _text_end = .;
