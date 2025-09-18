@@ -52,14 +52,14 @@
 
 ## Phase 3.2: Tests First (TDD) ⚠️ MUST COMPLETE BEFORE 3.3
 **CRITICAL: These tests MUST be written and MUST FAIL before ANY implementation**
-- [ ] T010 [P] Contract test for plugin header validation in tests/contract/test_header_validation.c
-- [ ] T011 [P] Contract test for export table parsing in tests/contract/test_export_table.c
-- [ ] T012 [P] Contract test for plugin loading in tests/contract/test_plugin_load.c
-- [ ] T013 [P] ABI compliance test for structure alignment in tests/abi/test_alignment.c
-- [ ] T014 [P] ABI compliance test for calling convention in tests/abi/test_calling_convention.c
-- [ ] T015 [P] Size constraint test (<16KB total) in tests/size/test_size_limits.sh
-- [ ] T016 [P] Integration test for plugin initialization in tests/integration/test_plugin_init.c
-- [ ] T017 [P] Integration test for host-plugin communication in tests/integration/test_host_plugin.c
+- [x] T010 [P] Contract test for plugin header validation in tests/contract/test_header_validation.c
+- [x] T011 [P] Contract test for export table parsing in tests/contract/test_export_table.c
+- [x] T012 [P] Contract test for plugin loading in tests/contract/test_plugin_load.c
+- [x] T013 [P] ABI compliance test for structure alignment in tests/abi/test_alignment.c
+- [x] T014 [P] ABI compliance test for calling convention in tests/abi/test_calling_convention.c
+- [x] T015 [P] Size constraint test (<16KB total) in tests/size/test_size_limits.sh
+- [x] T016 [P] Integration test for plugin initialization in tests/integration/test_plugin_init.c
+- [x] T017 [P] Integration test for host-plugin communication in tests/integration/test_host_plugin.c
 
 ## Phase 3.3: Core Implementation (ONLY after tests are failing)
 - [ ] T018 Implement plugin header structure in host/src/plugin_header.h
