@@ -8,8 +8,8 @@ name = "sample_math"
 crate-type = ["rlib", "staticlib"]
 
 [[bin]]
-name = "sample_math_bin"
-path = "src/main.rs"
+name = "plugin"
+path = "src/bin/plugin.rs"
 
 [dependencies]
 

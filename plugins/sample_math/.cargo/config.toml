@@ -3,7 +3,7 @@ target = "aarch64-unknown-none"
 
 [target.aarch64-unknown-none]
 rustflags = [
-    "-C", "link-arg=-Tplugin.ld",
+    "-C", "link-arg=-T../plugin.ld",
     "-C", "relocation-model=pic",
     "-C", "panic=abort",
 ]

@@ -69,10 +69,10 @@
 - [x] T022 Implement plugin loader core in host/src/plugin_loader.c
 - [x] T023 Implement host interface callbacks in host/src/host_interface.c
 - [x] T024 Implement main host application in host/src/main.c
-- [ ] T025 [P] Implement sample_math plugin lib.rs (rlib target) in plugins/sample_math/src/lib.rs
-- [ ] T026 [P] Implement sample_math plugin main.rs (binary target) in plugins/sample_math/src/main.rs
-- [ ] T027 [P] Configure sample_math Cargo.toml for dual targets in plugins/sample_math/Cargo.toml
-- [ ] T028 [P] Implement minimal_poc plugin for framework validation in plugins/minimal_poc/
+- [x] T025 [P] Implement sample_math plugin lib.rs (rlib target) in plugins/sample_math/src/lib.rs
+- [x] T026 [P] Implement sample_math plugin main.rs (binary target) in plugins/sample_math/src/main.rs
+- [x] T027 [P] Configure sample_math Cargo.toml for dual targets in plugins/sample_math/Cargo.toml
+- [x] T028 [P] Implement minimal_poc plugin for framework validation in plugins/minimal_poc/
 
 ## Phase 3.4: Integration
 - [ ] T029 Integrate plugin-builder into build system in Makefile
