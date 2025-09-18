@@ -79,8 +79,8 @@
 - [x] T030 Connect host loader with plugin registry in host/src/plugin_system.c
 - [x] T031 Implement plugin slot management (2 slots @ 1KB) in host/src/memory_manager.c
 - [x] T032 Setup QEMU boot sequence in tests/boot/startup.S
-- [ ] T033 Create system binary combining host and plugins in build/combine.sh
-- [ ] T034 Implement runtime plugin validation in host/src/runtime_validator.c
+- [x] T033 Create system binary combining host and plugins in build/combine.sh
+- [x] T034 Implement runtime plugin validation in host/src/runtime_validator.c
 
 ## Phase 3.5: Polish
 - [ ] T035 [P] Size optimization pass on host binary in host/

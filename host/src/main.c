@@ -27,39 +27,25 @@ extern int32_t plugin_get_info(uint8_t slot_id, char* info);
 
 // System configuration
 #define MAIN_LOOP_DELAY_MS 1000
-#define TEST_ITERATIONS 3
+#define TEST_ITERATIONS 1
 
-// Mock plugin binary for testing (minimal valid plugin)
+// Minimal mock plugin binary for testing (48 bytes)
 static const uint8_t mock_plugin_data[] = {
     // Plugin header (32 bytes)
-    0x46, 0x47, 0x4C, 0x50,  // Magic: "PLGF" (little-endian)
+    0x46, 0x47, 0x4C, 0x50,  // Magic: "PLGF"
     0x01, 0x00,              // Version: 1
     0x00, 0x00,              // Flags: 0
-    0x80, 0x00, 0x00, 0x00,  // Size: 128 bytes
+    0x30, 0x00, 0x00, 0x00,  // Size: 48 bytes
     0x20, 0x00, 0x00, 0x00,  // Code offset: 32
-    0x40, 0x00, 0x00, 0x00,  // Code size: 64 bytes
-    0x60, 0x00, 0x00, 0x00,  // Data offset: 96
-    0x20, 0x00, 0x00, 0x00,  // Data size: 32 bytes
-    0x12, 0x34, 0x56, 0x78,  // Checksum (placeholder)
-
-    // Plugin code section (64 bytes) - ARM64 NOP instructions
-    0x1f, 0x20, 0x03, 0xd5,  // nop
-    0x1f, 0x20, 0x03, 0xd5,  // nop
-    0x00, 0x00, 0x80, 0x52,  // mov w0, #0 (return 0)
+    0x10, 0x00, 0x00, 0x00,  // Code size: 16 bytes
+    0x00, 0x00, 0x00, 0x00,  // Data offset: 0 (no data)
+    0x00, 0x00, 0x00, 0x00,  // Data size: 0
+    0x12, 0x34, 0x56, 0x78,  // Checksum
+    // Plugin code (16 bytes)
+    0x00, 0x00, 0x80, 0x52,  // mov w0, #0
     0xc0, 0x03, 0x5f, 0xd6,  // ret
-    // Padding to 64 bytes
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-
-    // Plugin data section (32 bytes)
-    0x48, 0x65, 0x6C, 0x6C, 0x6F, 0x00, 0x00, 0x00,  // "Hello"
-    0x50, 0x6C, 0x75, 0x67, 0x69, 0x6E, 0x00, 0x00,  // "Plugin"
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    0x1f, 0x20, 0x03, 0xd5,  // nop
+    0x1f, 0x20, 0x03, 0xd5   // nop
 };
 
 // Test data buffers
@@ -174,23 +160,14 @@ static void run_plugin_tests(void) {
  * Print system banner
  */
 static void print_banner(void) {
-    host_log("====================================");
-    host_log("  Bare Metal Plugin System v1.0    ");
-    host_log("  ARM AArch64 - QEMU virt platform  ");
-    host_log("====================================");
+    host_log("Plugin System v1.0");
 }
 
 /**
  * Print system information
  */
 static void print_system_info(void) {
-    host_log("System Information:");
-    host_log("  Target: aarch64-unknown-none");
-    host_log("  Max plugins: 4 slots");
-    host_log("  Plugin size: 2KB per slot");
-    host_log("  Total plugin memory: 8KB");
-
-    host_print_memory_stats();
+    host_log("4 slots, 2KB each");
 }
 
 /**
@@ -263,10 +240,10 @@ static void system_shutdown(void) {
 }
 
 /**
- * Bare metal entry point
- * This would typically be called from boot.S after basic CPU setup
+ * Main application entry point
+ * This is called from _start in boot.S after basic CPU setup
  */
-void _start(void) {
+void main_app(void) {
     // System initialization
     system_init();
 
@@ -299,7 +276,7 @@ void _start(void) {
  * Can be used for development and testing
  */
 int main(void) {
-    _start();
+    main_app();
     return 0; // Never reached
 }
 

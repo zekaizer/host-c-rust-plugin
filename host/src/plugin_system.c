@@ -12,9 +12,9 @@ extern void plugin_registry_set_state(uint8_t slot_id, uint8_t state);
 extern bool plugin_registry_parse_exports(uint8_t slot_id, const void* plugin_data, size_t size);
 
 // Plugin loader functions
-extern bool plugin_load(const void* plugin_data, size_t size, uint8_t* slot_id);
-extern bool plugin_unload(uint8_t slot_id);
-extern void* plugin_get_function(uint8_t slot_id, const char* name);
+extern int32_t plugin_load(const uint8_t* plugin_data, size_t size, int8_t slot_id);
+extern int32_t plugin_unload(uint8_t slot_id);
+extern void* plugin_find_export(uint8_t slot_id, const char* name);
 
 // Simple memory copy (no stdlib)
 static void plugin_memcpy(void* dest, const void* src, size_t n) {
@@ -42,19 +42,21 @@ int plugin_system_load(const void* plugin_data, size_t size) {
         return -1;  // No free slots
     }
 
-    uint8_t slot_id = (uint8_t)slot;
+    int8_t slot_id = (int8_t)slot;
 
     // Load plugin using loader
-    if (!plugin_load(plugin_data, size, &slot_id)) {
+    int32_t result = plugin_load((const uint8_t*)plugin_data, size, slot_id);
+    if (result < 0) {
         return -1;
     }
 
-    return slot_id;
+    return result;
 }
 
 // Unload a plugin from the system
 bool plugin_system_unload(uint8_t slot_id) {
-    return plugin_unload(slot_id);
+    int32_t result = plugin_unload(slot_id);
+    return (result == 0);
 }
 
 // Execute plugin function
@@ -66,7 +68,7 @@ int plugin_system_execute(uint8_t slot_id, uint32_t command, int arg1, int arg2)
 
     // Find plugin_execute function
     typedef int (*plugin_execute_fn)(uint32_t, int, int);
-    plugin_execute_fn execute = (plugin_execute_fn)plugin_get_function(slot_id, "plugin_execute");
+    plugin_execute_fn execute = (plugin_execute_fn)plugin_find_export(slot_id, "plugin_execute");
 
     if (execute == NULL) {
         return -1;
@@ -118,7 +120,7 @@ bool plugin_system_init_all(void) {
         if (meta != NULL && meta->state == PLUGIN_STATE_LOADED) {
             // Find plugin_init function
             typedef int (*plugin_init_fn)(void);
-            plugin_init_fn init = (plugin_init_fn)plugin_get_function(i, "plugin_init");
+            plugin_init_fn init = (plugin_init_fn)plugin_find_export(i, "plugin_init");
 
             if (init != NULL) {
                 if (init() == 0) {
@@ -141,7 +143,7 @@ void plugin_system_shutdown_all(void) {
         if (meta != NULL && meta->state == PLUGIN_STATE_ACTIVE) {
             // Find plugin_shutdown function
             typedef int (*plugin_shutdown_fn)(void);
-            plugin_shutdown_fn shutdown = (plugin_shutdown_fn)plugin_get_function(i, "plugin_shutdown");
+            plugin_shutdown_fn shutdown = (plugin_shutdown_fn)plugin_find_export(i, "plugin_shutdown");
 
             if (shutdown != NULL) {
                 shutdown();
