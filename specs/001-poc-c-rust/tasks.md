@@ -40,10 +40,10 @@
 - **Tests**: `tests/` at repository root
 
 ## Phase 3.1: Setup and Infrastructure
-- [ ] T001 Create plugin-builder tool structure in tools/plugin-builder/
-- [ ] T002 Implement plugin-builder ELF parser using goblin crate in tools/plugin-builder/src/elf_parser.rs
-- [ ] T003 Implement plugin-builder header generator in tools/plugin-builder/src/header.rs
-- [ ] T004 Implement plugin-builder main CLI in tools/plugin-builder/src/main.rs
+- [x] T001 Create plugin-builder tool structure in tools/plugin-builder/
+- [x] T002 Implement plugin-builder ELF parser using goblin crate in tools/plugin-builder/src/elf_parser.rs
+- [x] T003 Implement plugin-builder header generator in tools/plugin-builder/src/header.rs
+- [x] T004 Implement plugin-builder main CLI in tools/plugin-builder/src/main.rs
 - [ ] T005 [P] Create host project structure in host/ with Makefile
 - [ ] T006 [P] Create sample_math plugin structure in plugins/sample_math/
 - [ ] T007 [P] Configure ARM AArch64 cross-compilation toolchain in host/toolchain.mk
