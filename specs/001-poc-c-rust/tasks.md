@@ -62,13 +62,13 @@
 - [x] T017 [P] Integration test for host-plugin communication in tests/integration/test_host_plugin.c
 
 ## Phase 3.3: Core Implementation (ONLY after tests are failing)
-- [ ] T018 Implement plugin header structure in host/src/plugin_header.h
-- [ ] T019 Implement plugin header validation in host/src/plugin_validator.c
-- [ ] T020 Implement CRC32 checksum calculation in host/src/checksum.c
-- [ ] T021 Implement plugin registry in host/src/plugin_registry.c
-- [ ] T022 Implement plugin loader core in host/src/plugin_loader.c
-- [ ] T023 Implement host interface callbacks in host/src/host_interface.c
-- [ ] T024 Implement main host application in host/src/main.c
+- [x] T018 Implement plugin header structure in host/src/plugin_header.h
+- [x] T019 Implement plugin header validation in host/src/plugin_validator.c
+- [x] T020 Implement CRC32 checksum calculation in host/src/checksum.c
+- [x] T021 Implement plugin registry in host/src/plugin_registry.c
+- [x] T022 Implement plugin loader core in host/src/plugin_loader.c
+- [x] T023 Implement host interface callbacks in host/src/host_interface.c
+- [x] T024 Implement main host application in host/src/main.c
 - [ ] T025 [P] Implement sample_math plugin lib.rs (rlib target) in plugins/sample_math/src/lib.rs
 - [ ] T026 [P] Implement sample_math plugin main.rs (binary target) in plugins/sample_math/src/main.rs
 - [ ] T027 [P] Configure sample_math Cargo.toml for dual targets in plugins/sample_math/Cargo.toml
