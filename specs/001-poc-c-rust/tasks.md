@@ -44,11 +44,11 @@
 - [x] T002 Implement plugin-builder ELF parser using goblin crate in tools/plugin-builder/src/elf_parser.rs
 - [x] T003 Implement plugin-builder header generator in tools/plugin-builder/src/header.rs
 - [x] T004 Implement plugin-builder main CLI in tools/plugin-builder/src/main.rs
-- [ ] T005 [P] Create host project structure in host/ with Makefile
-- [ ] T006 [P] Create sample_math plugin structure in plugins/sample_math/
-- [ ] T007 [P] Configure ARM AArch64 cross-compilation toolchain in host/toolchain.mk
-- [ ] T008 [P] Create linker script for plugins in plugins/plugin.ld
-- [ ] T009 [P] Setup QEMU test environment configuration in tests/qemu-config.mk
+- [x] T005 [P] Create host project structure in host/ with Makefile
+- [x] T006 [P] Create sample_math plugin structure in plugins/sample_math/
+- [x] T007 [P] Configure ARM AArch64 cross-compilation toolchain in host/toolchain.mk
+- [x] T008 [P] Create linker script for plugins in plugins/plugin.ld
+- [x] T009 [P] Setup QEMU test environment configuration in tests/qemu-config.mk
 
 ## Phase 3.2: Tests First (TDD) ⚠️ MUST COMPLETE BEFORE 3.3
 **CRITICAL: These tests MUST be written and MUST FAIL before ANY implementation**

@@ -1,0 +1,6 @@
+build/
+*.elf
+*.bin
+*.o
+*.d
+*.map
