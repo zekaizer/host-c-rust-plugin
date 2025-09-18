@@ -14,6 +14,7 @@ QEMU_FLAGS += -cpu $(QEMU_CPU)
 QEMU_FLAGS += -m $(QEMU_MEMORY)
 QEMU_FLAGS += -nographic
 QEMU_FLAGS += -no-reboot
+QEMU_FLAGS += -semihosting
 
 # Debug flags
 QEMU_DEBUG_FLAGS = -s -S

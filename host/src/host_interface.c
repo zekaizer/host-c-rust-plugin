@@ -369,6 +369,24 @@ void host_interface_init(void) {
 }
 
 /**
+ * QEMU system shutdown using semihosting
+ */
+void host_qemu_shutdown(void) {
+    host_log("Initiating QEMU shutdown...");
+
+    // ARM semihosting SYS_EXIT call
+    // SYS_EXIT (0x18) with exit code 0
+    __asm__ volatile (
+        "mov x0, #0x18\n"           // SYS_EXIT semihosting call
+        "mov x1, #0\n"              // Exit code 0 (success)
+        "hlt #0xf000\n"             // ARM64 semihosting breakpoint
+        :
+        :
+        : "x0", "x1"
+    );
+}
+
+/**
  * Shutdown host interface system
  */
 void host_interface_shutdown(void) {
@@ -383,4 +401,7 @@ void host_interface_shutdown(void) {
 
     memory_pool_offset = 0;
     host_log("Host interface shutdown");
+
+    // Shutdown QEMU
+    host_qemu_shutdown();
 }

@@ -248,15 +248,8 @@ void main_app(void) {
     // System shutdown
     system_shutdown();
 
-    // Halt system (in real bare metal, might loop forever or power down)
-    host_log("System halted");
-
-    while (1) {
-        // Infinite loop - system halted
-        for (volatile int i = 0; i < 10000; i++) {
-            // Keep CPU busy to prevent QEMU exit
-        }
-    }
+    // System completed successfully - QEMU will be shut down in host_interface_shutdown
+    host_log("System completed successfully");
 }
 
 /**
