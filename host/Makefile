@@ -13,7 +13,10 @@ OBJ_DIR = $(BUILD_DIR)/obj
 
 # Source files
 SRCS = $(wildcard $(SRC_DIR)/*.c)
+ASM_SRCS = ../tests/boot/startup.S
 OBJS = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRCS))
+ASM_OBJS = $(OBJ_DIR)/startup.o
+ALL_OBJS = $(ASM_OBJS) $(OBJS)
 DEPS = $(OBJS:.o=.d)
 
 # Compiler flags
@@ -56,10 +59,15 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	@echo "  CC      $<"
 	@$(CC) $(CFLAGS) -c $< -o $@
 
+# Compile assembly files
+$(OBJ_DIR)/startup.o: $(ASM_SRCS) | $(OBJ_DIR)
+	@echo "  AS      $<"
+	@$(AS) $< -o $@
+
 # Link ELF
-$(TARGET): $(OBJS)
+$(TARGET): $(ALL_OBJS)
 	@echo "  LINK    $@"
-	@$(CC) $(CFLAGS) $(LDFLAGS) $(OBJS) -o $@
+	@$(CC) $(CFLAGS) $(LDFLAGS) $(ALL_OBJS) -o $@
 
 # Convert to binary
 $(BINARY): $(TARGET)

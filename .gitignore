@@ -1,1 +1,57 @@
-plugins/sample_math/target/
+# Rust
+target/
+Cargo.lock
+*.rlib
+
+# C/C++ build artifacts
+*.o
+*.d
+*.elf
+*.bin
+*.map
+*.a
+*.so
+
+# Build directories
+build/
+debug/
+release/
+
+# Plugin binaries
+plugins/*.bin
+plugins/*/target/
+system.bin
+
+# Host binaries
+host/host.elf
+host/host.bin
+host/build/
+
+# Plugin builder
+tools/plugin-builder/target/
+
+# QEMU
+*.log
+*.qcow2
+qemu-trace-*
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.*.sw?
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+
+# Test outputs
+tests/output/
+tests/*.log

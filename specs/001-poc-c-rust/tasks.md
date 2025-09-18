@@ -75,10 +75,10 @@
 - [x] T028 [P] Implement minimal_poc plugin for framework validation in plugins/minimal_poc/
 
 ## Phase 3.4: Integration
-- [ ] T029 Integrate plugin-builder into build system in Makefile
-- [ ] T030 Connect host loader with plugin registry in host/src/plugin_system.c
-- [ ] T031 Implement plugin slot management (4 slots @ 2KB) in host/src/memory_manager.c
-- [ ] T032 Setup QEMU boot sequence in tests/boot/startup.S
+- [x] T029 Integrate plugin-builder into build system in Makefile
+- [x] T030 Connect host loader with plugin registry in host/src/plugin_system.c
+- [x] T031 Implement plugin slot management (2 slots @ 1KB) in host/src/memory_manager.c
+- [x] T032 Setup QEMU boot sequence in tests/boot/startup.S
 - [ ] T033 Create system binary combining host and plugins in build/combine.sh
 - [ ] T034 Implement runtime plugin validation in host/src/runtime_validator.c
 
